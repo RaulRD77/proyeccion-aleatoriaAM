@@ -1,0 +1,74 @@
+import numpy as np
+import pandas as pd
+
+# Importamos la clase para proyección aleatoria
+from sklearn.random_projection import GaussianRandomProjection
+
+# Importamos utilidades para crear datos sintéticos y para visualización
+from sklearn.datasets import make_classification
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+# Configuración de estilo para gráficos
+sns.set(style="whitegrid")
+
+# Crear directorio de salida si no existe
+output_dir = "outputs"
+os.makedirs(output_dir, exist_ok=True)
+
+# -------------------------------------------------------------------
+# 1. Generar un conjunto de datos sintético de alta dimensión
+#    - 1000 muestras
+#    - 50 características
+#    - 30 características informativas y 10 redundantes
+# -------------------------------------------------------------------
+X, y = make_classification(
+    n_samples=1000,
+    n_features=50,
+    n_informative=30,
+    n_redundant=10,
+    random_state=42
+)
+
+# -------------------------------------------------------------------
+# 2. Aplicar proyección aleatoria gaussiana
+#    - n_components=2 para reducir a 2 dimensiones (visualización en 2D)
+#    - random_state para reproducibilidad
+# -------------------------------------------------------------------
+transformer = GaussianRandomProjection(n_components=2, random_state=42)
+X_projected = transformer.fit_transform(X)
+
+# -------------------------------------------------------------------
+# 3. Crear un DataFrame para facilitar el manejo y la visualización
+# -------------------------------------------------------------------
+projected_df = pd.DataFrame(
+    X_projected,
+    columns=["Componente 1", "Componente 2"]
+)
+projected_df["Clase"] = y
+
+# -------------------------------------------------------------------
+# 4. Visualizar los datos proyectados en 2D
+#    - seaborn para scatterplot
+#    - plt.savefig para guardar la figura
+# -------------------------------------------------------------------
+plt.figure(figsize=(10, 6))
+sns.scatterplot(
+    data=projected_df,
+    x="Componente 1",
+    y="Componente 2",
+    hue="Clase",
+    palette="viridis",
+    alpha=0.7
+)
+plt.title("Proyección Aleatoria de Datos de Alta Dimensión")
+plt.xlabel("Componente 1")
+plt.ylabel("Componente 2")
+
+# Guardar gráfico en el directorio de salida
+plot_path = os.path.join(output_dir, "proyeccion_aleatoria.png")
+plt.savefig(plot_path)
+plt.close()
+
+print(f"Gráfico guardado en: {plot_path}")
